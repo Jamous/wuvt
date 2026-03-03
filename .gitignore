@@ -10,5 +10,8 @@
 # Allow all .sh files recursively
 !**/*.sh
 
-# Allow the specific file
+# Allow m3u example
 !playlist/m3u_example_csv
+
+# Allow readme
+README.md
