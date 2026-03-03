@@ -1,0 +1,14 @@
+# Ignore everything
+*
+
+# Allow directories so git can traverse them
+!*/
+
+# Allow this file
+!.gitignore
+
+# Allow all .sh files recursively
+!**/*.sh
+
+# Allow the specific file
+!playlist/m3u_example_csv
