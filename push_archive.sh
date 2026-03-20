@@ -31,8 +31,9 @@ new_ogg_file=blues_after_hours_$month-$day-$year.ogg
 echo "Renaming file $full_ogg_file $new_ogg_file"
 mv $full_ogg_file $new_ogg_file
 
-## Move to r620
+## Move to r620 and backup folder
 echo "Moving $new_ogg_file to r620"
 scp $new_ogg_file root@216.252.192.206:/var/www/wuvt/$year/
+mv $new_ogg_file ~/OneDrive/wuvt/archive/
 
 echo "complete"
