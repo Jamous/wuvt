@@ -1,17 +1,20 @@
 # Ignore everything
 *
 
-# Allow directories so git can traverse them
+# Allow directories so Git can traverse them
 !*/
 
 # Allow this file
 !.gitignore
 
-# Allow all .sh files recursively
-!**/*.sh
+# Allow .sh files in the repository root
+!/*.sh
+
+# Allow .sh files in scripts/
+!/scripts/*.sh
 
 # Allow m3u example
-!playlist/m3u_example_csv
+!/scripts/m3u_example_csv*
 
-# Allow readme
-!README.md
+# Allow README
+!/README.md
