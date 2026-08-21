@@ -10,9 +10,10 @@ if [[ -z "$csv_file" ]]; then
   exit 1
 fi
 
-#name_m3u
+# Name M3U
 current_date=$(date +"%m%d%Y")
-m3u_file=blues_after_hours_$current_date.m3u
+m3u_file="blues_after_hours_$current_date.m3u"
 
-echo "#EXTM3U" > $m3u_file
-cut -d',' -f2 $csv_file >> $m3u_file
+echo "#EXTM3U" > "$m3u_file"
+
+sed 's/.*\(https:\/\/.*\)/\1/' "$csv_file" >> "$m3u_file"
