@@ -25,7 +25,10 @@ for f in *.mp3; do
   echo "  Album : $album"
   echo "  Label : $label"
 
+  eyeD3 --remove-all "$f"
+
   eyeD3 \
+    --to-v2.4 \
     --artist "$artist" \
     --title "$title" \
     --album "$album" \
