@@ -143,7 +143,7 @@ function set_metadata_mp3() {
   fi 
 
   if [[ -n "${CANDIDATE_GENRE:-}" ]]; then
-    arts+=(--genre "$CANDIDATE_GENRE")
+    args+=(--genre "$CANDIDATE_GENRE")
   fi 
 
   # Apply changes
