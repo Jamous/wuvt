@@ -10,8 +10,9 @@
 # Allow .sh files in the repository root
 !/*.sh
 
-# Allow .sh files in scripts/
-!/scripts/*.sh
+# Allow files in scripts/
+!/scripts/
+!/scripts/**
 
 # Allow m3u example
 !/scripts/m3u_example_csv*
