@@ -30,10 +30,11 @@ function check_for_input() {
 #Print details about all files 
 function print_file_details() {
   local file="$1"
-  local TITLE ARTIST ALBUM LABLE GENRE
+  local TYPE TITLE ARTIST ALBUM LABLE GENRE
 
   #Read file details 
   {
+    read -r BITRATE
     read -r TITLE
     read -r ARTIST
     read -r ALBUM
@@ -45,6 +46,11 @@ function print_file_details() {
   echo "=================================================="
   echo "FILE: $file"
 
+  #Warn if bitrate is too low.
+  if (( BITRATE < 320 )); then
+   printf "\e[1;93mWARMING!!!!! Bitrate is too low. Bitrate: $BITRATE\e[0m\n"
+  fi 
+  
   printf "Title:  ${TITLE:-\e[31m[missing]\e[0m}\n"
   printf "Artist: ${ARTIST:-\e[31m[missing]\e[0m}\n"
   printf "Album:  ${ALBUM:-\e[31m[missing]\e[0m}\n"
@@ -72,8 +78,9 @@ function read_file() {
 function read_flac() {
   #Read data 
   local file="$1"
-  local TITLE ARTIST ALBUM LABLE GENRE
-
+  local BITRATE ARTIST ALBUM LABLE GENRE
+  
+  BITRATE="1000" #Placeholder, 
   TITLE=$(metaflac --show-tag=TITLE "$file" 2>/dev/null | head -n1 | cut -d= -f2-)
   ARTIST=$(metaflac --show-tag=ARTIST "$file" 2>/dev/null | head -n1 | cut -d= -f2-)
   ALBUM=$(metaflac --show-tag=ALBUM "$file" 2>/dev/null | head -n1 | cut -d= -f2-)
@@ -81,15 +88,16 @@ function read_flac() {
   GENRE=$(metaflac --show-tag=GENRE "$file" 2>/dev/null | head -n1 | cut -d= -f2-)
 
   #return results
-  printf '%s\n' "$TITLE" "$ARTIST" "$ALBUM" "$LABLE" "$GENRE"
+  printf '%s\n' "$BITRATE" "$TITLE" "$ARTIST" "$ALBUM" "$LABLE" "$GENRE"
 }
 
 #Read mp3 flies
 function read_mp3() {
   #Read data 
   local file="$1"
-  local TITLE ARTIST ALBUM LABLE GENRE
+  local BITRATE TITLE ARTIST ALBUM LABLE GENRE
 
+  BITRATE=$(eyeD3 "$file" 2>/dev/null | sed -n 's/.*\[ *~*\([0-9]*\) kb\/s.*/\1/p' | head -n1)
   TITLE=$(eyeD3 "$file" 2>/dev/null | sed -n 's/^title: //p' | head -n1)
   ARTIST=$(eyeD3 "$file" 2>/dev/null | sed -n 's/^artist: //p' | head -n1)
   ALBUM=$(eyeD3 "$file" 2>/dev/null | sed -n 's/^album: //p' | head -n1)
@@ -97,7 +105,7 @@ function read_mp3() {
   GENRE=$(eyeD3 "$file" 2>/dev/null | sed -n 's/.*genre: \(.*\) (id .*)/\1/p' | head -n1)
 
   #return results
-  printf '%s\n' "$TITLE" "$ARTIST" "$ALBUM" "$LABLE" "$GENRE"
+  printf '%s\n' "$BITRATE" "$TITLE" "$ARTIST" "$ALBUM" "$LABLE" "$GENRE"
 }
 
 #Write metadata
@@ -189,10 +197,11 @@ function write_metadata_mp3() {
 
 function build_canidate_config() {
   local file="$1"
-  local TITLE ARTIST ALBUM LABLE GENRE CANDIDATE_TITLE CANDIDATE_ARTIST CANDIDATE_ALBUM CANDIDATE_LABLE CANDIDATE_GENRE
+  local TYPE TITLE ARTIST ALBUM LABLE GENRE CANDIDATE_TITLE CANDIDATE_ARTIST CANDIDATE_ALBUM CANDIDATE_LABLE CANDIDATE_GENRE
 
   #Get current metadata
   {
+    read -r BITRATE
     read -r TITLE
     read -r ARTIST
     read -r ALBUM

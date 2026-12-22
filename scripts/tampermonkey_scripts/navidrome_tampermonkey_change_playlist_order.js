@@ -4,7 +4,7 @@
 // @namespace    http://tampermonkey.net/
 // @version      1.2
 // @description  Select and move tracks in Navidrome playlists
-// @match        http://216.252.193.207:4533/app/*
+// @match        https://music.mylilserver.net/app/*
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==
