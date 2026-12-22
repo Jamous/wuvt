@@ -6,16 +6,28 @@ set -euo pipefail
 # CONFIGURATION
 # ==========================================
 
-INPUT_M3U="/root/music/scripts/Jazz_121526.m3u"
+INPUT_M3U="/root/playlist_setup/Jazz_12_22_26.m3u"
 
 # Where to copy the audio files
-DEST_DIR="/var/www/wuvt/automation/121526"
+DEST_DIR="/var/www/wuvt/automation/122226"
 
 # Base URL used in the generated M3U
-BASE_URL="https://wuvt.mylilserver.net/automation/121526"
+BASE_URL="https://wuvt.mylilserver.net/automation/122226"
 
 # Output playlist filename
 OUTPUT_M3U="$DEST_DIR/playlist.m3u"
+
+# MP3 encoding settings
+MP3_BITRATE="320k"
+
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "ERROR: ffmpeg is not installed."
+    exit 1
+fi
 
 # ==========================================
 # PROCESSING
@@ -23,7 +35,6 @@ OUTPUT_M3U="$DEST_DIR/playlist.m3u"
 
 mkdir -p "$DEST_DIR"
 
-# Temporary playlist
 TEMP_M3U=$(mktemp)
 
 trap 'rm -f "$TEMP_M3U"' EXIT
@@ -52,7 +63,10 @@ urlencode() {
     printf '%s' "$output"
 }
 
-# Read playlist, discard comments, and process files
+# ==========================================
+# PROCESS PLAYLIST
+# ==========================================
+
 while IFS= read -r line || [[ -n "$line" ]]; do
 
     # Skip empty lines and comments
@@ -70,11 +84,40 @@ while IFS= read -r line || [[ -n "$line" ]]; do
         continue
     fi
 
-    # Get filename only
+    # Get filename and extension
     filename=$(basename "$source_file")
+    extension="${filename##*.}"
 
-    # Copy file into destination (no directories preserved)
-    cp -f -- "$source_file" "$DEST_DIR/$filename"
+    # Case-insensitive extension check
+    if [[ "${extension,,}" == "flac" ]]; then
+
+        # Build MP3 filename
+        mp3_filename="${filename%.*}.mp3"
+
+        echo "Converting FLAC: $filename"
+
+        # Convert directly from original into destination
+        # Original FLAC remains untouched
+        ffmpeg -nostdin -hide_banner -loglevel error \
+            -i "$source_file" \
+            -map 0:a:0 \
+            -map_metadata 0 \
+            -codec:a libmp3lame \
+            -b:a "$MP3_BITRATE" \
+            -id3v2_version 3 \
+            -write_id3v1 1 \
+            "$DEST_DIR/$mp3_filename"
+
+        filename="$mp3_filename"
+
+    else
+
+        # Non-FLAC files are copied unchanged
+        echo "Copying: $filename"
+
+        cp -f -- "$source_file" "$DEST_DIR/$filename"
+
+    fi
 
     # Add URL to output playlist
     encoded_filename=$(urlencode "$filename")
@@ -83,7 +126,10 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 
 done < "$INPUT_M3U"
 
-# Write final playlist
+# ==========================================
+# WRITE FINAL PLAYLIST
+# ==========================================
+
 {
     echo "#EXTM3U"
     cat "$TEMP_M3U"
@@ -91,7 +137,7 @@ done < "$INPUT_M3U"
 
 echo "=========================================="
 echo "Conversion complete"
-echo "Files copied to: $DEST_DIR"
+echo "Files processed: $DEST_DIR"
 echo "Playlist created: $OUTPUT_M3U"
-echo "=========================================="
-
+echo "MP3 bitrate: $MP3_BITRATE"
+echo "==========================================" 
